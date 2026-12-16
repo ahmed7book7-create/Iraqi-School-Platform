@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>بوابة المدرسة — اختبار التكامل الكامل</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+        background: #f8fafc;
+        color: #0f172a;
+        margin: 0;
+        padding: 24px;
+      }
+      .container {
+        max-width: 920px;
+        margin: 0 auto;
+        display: grid;
+        gap: 20px;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .hidden {
+        display: none;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      input, select, button {
+        font: inherit;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+      }
+      input, select {
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 12px;
+      }
+      button {
+        cursor: pointer;
+        background: #0f766e;
+        color: #ffffff;
+        border-color: #0f766e;
+        font-weight: 600;
+      }
+      button.secondary {
+        background: #ffffff;
+        color: #334155;
+        border-color: #cbd5e1;
+      }
+      .alert-error {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+      }
+      .alert-success {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th, td {
+        text-align: right;
+        padding: 10px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+      }
+      .grid-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <section id="login-card" class="card">
+        <h1>تسجيل دخول بوابة المدرسة (التكامل الفعلي)</h1>
+        <div id="login-error" class="alert-error hidden" role="alert"></div>
+        <form id="login-form">
+          <label for="login-email">البريد الإلكتروني</label>
+          <input id="login-email" name="email" type="email" required />
+
+          <label for="login-password">كلمة المرور</label>
+          <input id="login-password" name="password" type="password" required />
+
+          <button id="login-submit" type="submit">تسجيل الدخول</button>
+        </form>
+      </section>
+
+      <section id="workspace-card" class="card hidden">
+        <div class="topbar">
+          <div>
+            <h2 id="institution-name">المدرسة</h2>
+            <p id="current-user-meta"></p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <span>إجمالي الطلاب: <strong id="student-count">0</strong></span>
+            <button id="logout-btn" class="secondary" type="button">تسجيل الخروج</button>
+          </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 16px 0;" />
+
+        <h3>إضافة طالب جديد (يحفظ في PostgreSQL)</h3>
+        <div id="student-feedback" class="hidden" role="status"></div>
+        <form id="add-student-form">
+          <div class="grid-form">
+            <div>
+              <label for="student-number">الرقم المدرسي</label>
+              <input id="student-number" name="studentNumber" type="text" required />
+            </div>
+            <div>
+              <label for="student-name">اسم الطالب الكامل</label>
+              <input id="student-name" name="fullName" type="text" required />
+            </div>
+            <div>
+              <label for="student-grade">الصف</label>
+              <select id="student-grade" name="grade">
+                <option value="الأول الابتدائي">الأول الابتدائي</option>
+                <option value="الثاني الابتدائي">الثاني الابتدائي</option>
+                <option value="الثالث الابتدائي">الثالث الابتدائي</option>
+                <option value="الرابع الابتدائي">الرابع الابتدائي</option>
+                <option value="الخامس الابتدائي">الخامس الابتدائي</option>
+                <option value="السادس الابتدائي">السادس الابتدائي</option>
+              </select>
+            </div>
+            <div>
+              <label for="student-section">الشعبة</label>
+              <select id="student-section" name="section">
+                <option value="أ">أ</option>
+                <option value="ب">ب</option>
+                <option value="ج">ج</option>
+              </select>
+            </div>
+          </div>
+          <button id="add-student-submit" type="submit">حفظ الطالب في قاعدة البيانات</button>
+        </form>
+
+        <h3 style="margin-top: 24px;">قائمة طلاب المدرسة</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>الرقم المدرسي</th>
+              <th>الاسم الكامل</th>
+              <th>الصف</th>
+              <th>الشعبة</th>
+            </tr>
+          </thead>
+          <tbody id="students-tbody"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <script>
+      // يتم الاحتفاظ برمز الجلسة في الذاكرة فقط (Memory Only) وليس في localStorage أو sessionStorage.
+      let memoryAuthToken = null;
+
+      const loginCard = document.getElementById('login-card');
+      const workspaceCard = document.getElementById('workspace-card');
+      const loginForm = document.getElementById('login-form');
+      const loginError = document.getElementById('login-error');
+      const institutionNameEl = document.getElementById('institution-name');
+      const userMetaEl = document.getElementById('current-user-meta');
+      const studentCountEl = document.getElementById('student-count');
+      const studentsTbody = document.getElementById('students-tbody');
+      const addStudentForm = document.getElementById('add-student-form');
+      const studentFeedback = document.getElementById('student-feedback');
+      const logoutBtn = document.getElementById('logout-btn');
+
+      function showLoginError(message) {
+        loginError.textContent = message;
+        loginError.classList.remove('hidden');
+      }
+
+      function clearLoginError() {
+        loginError.textContent = '';
+        loginError.classList.add('hidden');
+      }
+
+      function showStudentFeedback(message, isError) {
+        studentFeedback.textContent = message;
+        studentFeedback.className = isError ? 'alert-error' : 'alert-success';
+      }
+
+      async function apiFetch(path, options = {}) {
+        const headers = { ...(options.headers || {}) };
+        if (memoryAuthToken) {
+          headers.Authorization = 'Bearer ' + memoryAuthToken;
+        }
+        if (options.body !== undefined) {
+          headers['Content-Type'] = 'application/json';
+        }
+        const response = await fetch(path, {
+          method: options.method || 'GET',
+          headers,
+          body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+        });
+        const data = await response.json().catch(() => ({}));
+        return { status: response.status, data };
+      }
+
+      function renderStudents(students) {
+        studentsTbody.textContent = '';
+        studentCountEl.textContent = String(students.length);
+        for (const student of students) {
+          const tr = document.createElement('tr');
+          const fields = [
+            student.studentNumber,
+            student.fullName,
+            student.grade,
+            student.section,
+          ];
+          for (const value of fields) {
+            const td = document.createElement('td');
+            td.textContent = String(value ?? '');
+            tr.appendChild(td);
+          }
+          studentsTbody.appendChild(tr);
+        }
+      }
+
+      async function loadWorkspace() {
+        const [instRes, studentsRes] = await Promise.all([
+          apiFetch('/api/institutions/current'),
+          apiFetch('/api/students'),
+        ]);
+        if (instRes.status !== 200 || studentsRes.status !== 200) {
+          showLoginError('تعذر تحميل بيانات المدرسة من الخادم.');
+          return;
+        }
+        institutionNameEl.textContent = instRes.data.institution.name;
+        renderStudents(studentsRes.data.students || []);
+      }
+
+      loginForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearLoginError();
+
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+
+        const res = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: { email, password },
+        });
+
+        if (res.status !== 200) {
+          showLoginError(res.data.error || 'فشل تسجيل الدخول');
+          return;
+        }
+
+        memoryAuthToken = res.data.token;
+        userMetaEl.textContent = res.data.user.fullName + ' (' + res.data.user.role + ')';
+        loginCard.classList.add('hidden');
+        workspaceCard.classList.remove('hidden');
+        await loadWorkspace();
+      });
+
+      addStudentForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const studentNumber = document.getElementById('student-number').value;
+        const fullName = document.getElementById('student-name').value;
+        const grade = document.getElementById('student-grade').value;
+        const section = document.getElementById('student-section').value;
+
+        const res = await apiFetch('/api/students', {
+          method: 'POST',
+          body: { studentNumber, fullName, grade, section },
+        });
+
+        if (res.status !== 201) {
+          showStudentFeedback(res.data.error || 'تعذر إضافة الطالب', true);
+          return;
+        }
+
+        addStudentForm.reset();
+        showStudentFeedback('تم حفظ الطالب في PostgreSQL بنجاح.', false);
+        await loadWorkspace();
+      });
+
+      logoutBtn.addEventListener('click', async () => {
+        await apiFetch('/api/auth/logout', { method: 'POST' });
+        memoryAuthToken = null;
+        workspaceCard.classList.add('hidden');
+        loginCard.classList.remove('hidden');
+      });
+    </script>
+  </body>
+</html>
